@@ -245,10 +245,14 @@ body.is-max .brand h1 {
   100% { opacity: 0; transform: scale(1.3); }
 }
 
-.dancer-wrap {
+.duo {
   position: relative;
   z-index: 1;
-  width: min(82vw, 380px);
+  width: min(94vw, 560px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.25rem, 2vw, 1rem);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -258,7 +262,7 @@ body.is-max .brand h1 {
   animation: dancer-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
-.dancer-wrap:focus-visible {
+.duo:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 10px;
   border-radius: 12px;
@@ -270,27 +274,36 @@ body.is-max .brand h1 {
 }
 
 .grinch {
-  width: 100%;
+  width: min(58%, 320px);
   height: auto;
   display: block;
   overflow: visible;
 }
 
+.max-dog {
+  width: min(38%, 210px);
+  height: auto;
+  display: block;
+  overflow: visible;
+  margin-bottom: 0.35rem;
+}
+
 .max-badge {
   position: absolute;
-  left: 50%;
-  top: -0.55rem;
+  left: 68%;
+  top: 4%;
   transform: translateX(-50%);
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 5vw, 2.4rem);
-  letter-spacing: 0.2em;
+  font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+  letter-spacing: 0.18em;
   color: #ffe28a;
   text-shadow:
     0 0 22px rgba(232, 197, 71, 0.75),
     0 2px 0 rgba(40, 20, 0, 0.45);
   pointer-events: none;
   animation: max-badge-pop 0.45s ease-out;
+  z-index: 2;
 }
 
 @keyframes max-badge-pop {
@@ -298,76 +311,137 @@ body.is-max .brand h1 {
   to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 
-/* --- dance choreography --- */
-.dancer-wrap.dancing .body-group {
-  transform-origin: 160px 340px;
+/* --- Grinch choreography --- */
+.duo.dancing .body-group {
+  transform-origin: 150px 340px;
   animation: groove calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .leg-l {
-  transform-origin: 132px 278px;
+.duo.dancing .leg-l {
+  transform-origin: 122px 282px;
   animation: kick-l calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .leg-r {
-  transform-origin: 188px 278px;
+.duo.dancing .leg-r {
+  transform-origin: 178px 282px;
   animation: kick-r calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .arm-l {
-  transform-origin: 108px 188px;
+.duo.dancing .arm-l {
+  transform-origin: 100px 190px;
   animation: wave-l calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .arm-r {
-  transform-origin: 212px 188px;
+.duo.dancing .arm-r {
+  transform-origin: 200px 190px;
   animation: wave-r calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .head {
-  transform-origin: 160px 175px;
+.duo.dancing .head {
+  transform-origin: 150px 175px;
   animation: head-bob calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .hat {
-  transform-origin: 160px 74px;
+.duo.dancing .hat {
+  transform-origin: 150px 74px;
   animation: hat-flop calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .sack {
-  transform-origin: 240px 230px;
+.duo.dancing .sack {
+  transform-origin: 230px 230px;
   animation: sack-bounce calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .ornament {
-  transform-origin: 258px 252px;
+.duo.dancing .ornament {
+  transform-origin: 242px 255px;
   animation: ornament-spin calc(var(--dance-speed) * 1.4 / var(--boost)) linear infinite;
 }
 
-.dancer-wrap.dancing .floor-glow {
-  transform-origin: 160px 378px;
+.duo.dancing .floor-glow {
+  transform-origin: 150px 382px;
   animation: glow-bounce calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.dancing .grin {
+.duo.dancing .grin {
   animation: grin-flash calc(var(--dance-speed) * 2 / var(--boost)) ease-in-out infinite;
 }
 
-.dancer-wrap.spinning .body-group {
+/* --- Max the dog choreography --- */
+.duo.dancing .dog-body-group {
+  transform-origin: 100px 220px;
+  animation: dog-bounce calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+  animation-delay: -0.12s;
+}
+
+.duo.dancing .dog-leg-l {
+  transform-origin: 78px 175px;
+  animation: dog-kick-l calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+}
+
+.duo.dancing .dog-leg-r {
+  transform-origin: 122px 175px;
+  animation: dog-kick-r calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+}
+
+.duo.dancing .dog-tail {
+  transform-origin: 140px 150px;
+  animation: dog-wag calc(var(--dance-speed) * 0.45 / var(--boost)) ease-in-out infinite;
+}
+
+.duo.dancing .dog-head {
+  transform-origin: 100px 130px;
+  animation: dog-head-bob calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+  animation-delay: -0.08s;
+}
+
+.duo.dancing .dog-ear-l {
+  transform-origin: 62px 78px;
+  animation: dog-ear-flap-l calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+}
+
+.duo.dancing .dog-ear-r {
+  transform-origin: 138px 78px;
+  animation: dog-ear-flap-r calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+}
+
+.duo.dancing .dog-antler {
+  transform-origin: 118px 58px;
+  animation: antler-wobble calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+}
+
+.duo.dancing .dog-shadow {
+  transform-origin: 100px 246px;
+  animation: glow-bounce calc(var(--dance-speed) / var(--boost)) ease-in-out infinite;
+}
+
+.duo.spinning .body-group {
   animation: spin-burst 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.dancer-wrap.paused .body-group,
-.dancer-wrap.paused .leg-l,
-.dancer-wrap.paused .leg-r,
-.dancer-wrap.paused .arm-l,
-.dancer-wrap.paused .arm-r,
-.dancer-wrap.paused .head,
-.dancer-wrap.paused .hat,
-.dancer-wrap.paused .sack,
-.dancer-wrap.paused .ornament,
-.dancer-wrap.paused .floor-glow,
-.dancer-wrap.paused .grin {
+.duo.spinning .dog-body-group {
+  animation: dog-spin-burst 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.duo.paused .body-group,
+.duo.paused .leg-l,
+.duo.paused .leg-r,
+.duo.paused .arm-l,
+.duo.paused .arm-r,
+.duo.paused .head,
+.duo.paused .hat,
+.duo.paused .sack,
+.duo.paused .ornament,
+.duo.paused .floor-glow,
+.duo.paused .grin,
+.duo.paused .dog-body-group,
+.duo.paused .dog-leg-l,
+.duo.paused .dog-leg-r,
+.duo.paused .dog-tail,
+.duo.paused .dog-head,
+.duo.paused .dog-ear-l,
+.duo.paused .dog-ear-r,
+.duo.paused .dog-antler,
+.duo.paused .dog-shadow {
   animation-play-state: paused;
 }
 
@@ -432,6 +506,52 @@ body.is-max .brand h1 {
   0% { transform: translateY(0) rotate(0deg) scale(1); }
   45% { transform: translateY(-10px) rotate(180deg) scale(1.04); }
   100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+
+@keyframes dog-bounce {
+  0%, 100% { transform: translateY(0) rotate(3deg) scaleY(1); }
+  50% { transform: translateY(-16px) rotate(-4deg) scaleY(1.05); }
+}
+
+@keyframes dog-kick-l {
+  0%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(-20deg); }
+}
+
+@keyframes dog-kick-r {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes dog-wag {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(28deg); }
+}
+
+@keyframes dog-head-bob {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg) translateY(-3px); }
+}
+
+@keyframes dog-ear-flap-l {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes dog-ear-flap-r {
+  0%, 100% { transform: rotate(8deg); }
+  50% { transform: rotate(-14deg); }
+}
+
+@keyframes antler-wobble {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(10deg); }
+}
+
+@keyframes dog-spin-burst {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  45% { transform: translateY(-14px) rotate(-180deg) scale(1.08); }
+  100% { transform: translateY(0) rotate(-360deg) scale(1); }
 }
 
 .controls {
@@ -518,24 +638,34 @@ body.is-max .brand h1 {
 @media (max-width: 480px) {
   .stage { padding-top: 0.85rem; }
   .brand h1 { font-size: clamp(3.7rem, 18vw, 5.6rem); }
-  .dancer-wrap { width: min(90vw, 320px); }
+  .duo { width: min(96vw, 420px); }
   .cta { padding: 0.8rem 1.05rem; font-size: 0.82rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora, .moon, .star, .flake, .spotlight, .dancer-wrap,
-  .dancer-wrap.dancing .body-group,
-  .dancer-wrap.dancing .leg-l,
-  .dancer-wrap.dancing .leg-r,
-  .dancer-wrap.dancing .arm-l,
-  .dancer-wrap.dancing .arm-r,
-  .dancer-wrap.dancing .head,
-  .dancer-wrap.dancing .hat,
-  .dancer-wrap.dancing .sack,
-  .dancer-wrap.dancing .ornament,
-  .dancer-wrap.dancing .floor-glow,
-  .dancer-wrap.dancing .grin,
-  .dancer-wrap.spinning .body-group,
+  .aurora, .moon, .star, .flake, .spotlight, .duo,
+  .duo.dancing .body-group,
+  .duo.dancing .leg-l,
+  .duo.dancing .leg-r,
+  .duo.dancing .arm-l,
+  .duo.dancing .arm-r,
+  .duo.dancing .head,
+  .duo.dancing .hat,
+  .duo.dancing .sack,
+  .duo.dancing .ornament,
+  .duo.dancing .floor-glow,
+  .duo.dancing .grin,
+  .duo.dancing .dog-body-group,
+  .duo.dancing .dog-leg-l,
+  .duo.dancing .dog-leg-r,
+  .duo.dancing .dog-tail,
+  .duo.dancing .dog-head,
+  .duo.dancing .dog-ear-l,
+  .duo.dancing .dog-ear-r,
+  .duo.dancing .dog-antler,
+  .duo.dancing .dog-shadow,
+  .duo.spinning .body-group,
+  .duo.spinning .dog-body-group,
   .brand, .controls, .cta.ghost.hot, .cta.max.active, .max-badge, .max-flash.pop {
     animation: none !important;
   }

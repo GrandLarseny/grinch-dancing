@@ -14,7 +14,7 @@
   let boostTimer = null;
   let maxTimer = null;
 
-  const idleHint = "Tap the Grinch, mash Faster, or hit MAX.";
+  const idleHint = "Tap the duo, mash Faster, or hit MAX for the dog.";
 
   function setDancing(on) {
     dancing = on;
@@ -22,7 +22,7 @@
     dancer.classList.toggle("paused", !on);
     danceBtn.setAttribute("aria-pressed", String(on));
     danceBtn.querySelector(".cta-label").textContent = on ? "Keep Dancing" : "Start Dancing";
-    hint.textContent = on ? idleHint : "Frozen mid-scheme. Hit Start Dancing.";
+    hint.textContent = on ? idleHint : "Even Max froze. Hit Start Dancing.";
   }
 
   function clearBoostTimers() {
@@ -53,8 +53,8 @@
     maxBadge.hidden = true;
     hint.textContent =
       boost >= 2.4
-        ? "Almost MAX — hit the red button for peak mischief."
-        : `Speed x${boost.toFixed(1)} — the grin widens.`;
+        ? "Almost MAX — give the dog his moment."
+        : `Speed x${boost.toFixed(1)} — Max's antler wobbles harder.`;
     resetBoostSoon(2600);
   }
 
@@ -66,7 +66,7 @@
     boostBtn.classList.remove("hot");
     maxBtn.classList.add("active");
     maxBadge.hidden = false;
-    hint.textContent = "MAX MODE — Whoville has left the chat.";
+    hint.textContent = "MAX the dog has entered the chat — antler fully deployed.";
 
     maxFlash.classList.remove("pop");
     void maxFlash.offsetWidth;

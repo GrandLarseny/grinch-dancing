@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Grinch — Dancing</title>
+  <title>The Grinch &amp; Max — Dancing</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@500;700;800&display=swap" rel="stylesheet" />
@@ -23,14 +23,16 @@
     <header class="brand">
       <p class="eyebrow">Whoville After Dark</p>
       <h1>THE GRINCH</h1>
-      <p class="tagline">Stealing Christmas rhythm, one groove at a time.</p>
+      <p class="tagline">Featuring Max the dog — antler optional, loyalty required.</p>
     </header>
 
     <div class="spotlight" aria-hidden="true"></div>
     <div class="max-flash" id="maxFlash" aria-hidden="true"></div>
 
-    <div class="dancer-wrap dancing" id="dancerWrap" tabindex="0" role="button" aria-label="Tap the Grinch to boost the dance">
-      <svg class="grinch" id="grinch" viewBox="0 0 320 400" role="img" aria-label="A green Grinch dancing with a stolen sack">
+    <div class="duo dancing" id="dancerWrap" tabindex="0" role="button" aria-label="Tap to boost the dance with the Grinch and Max">
+      <p class="max-badge" id="maxBadge" hidden>MAX</p>
+
+      <svg class="grinch" viewBox="0 0 300 400" role="img" aria-label="A green Grinch dancing">
         <defs>
           <radialGradient id="fur" cx="38%" cy="28%" r="72%">
             <stop offset="0%" stop-color="#7ed34f" />
@@ -51,79 +53,134 @@
           </radialGradient>
         </defs>
 
-        <ellipse class="floor-glow" cx="160" cy="378" rx="92" ry="16" fill="url(#floorGlow)" />
+        <ellipse class="floor-glow" cx="150" cy="382" rx="86" ry="14" fill="url(#floorGlow)" />
 
         <g class="body-group">
-          <!-- stolen sack (behind right side) -->
           <g class="sack">
-            <path d="M232 210 Q268 195 278 240 Q286 290 248 300 Q220 305 214 268 Q210 230 232 210 Z" fill="url(#sackGrad)" />
-            <path d="M236 214 Q252 208 262 220" stroke="#8a5a30" stroke-width="3" fill="none" />
-            <circle class="ornament" cx="258" cy="252" r="11" fill="#c9a227" />
-            <circle cx="258" cy="252" r="6" fill="#ef3d3d" />
-            <path d="M258 241 L258 234" stroke="#f4f0e6" stroke-width="2" />
+            <path d="M218 215 Q250 200 260 242 Q268 288 234 298 Q208 302 204 268 Q200 232 218 215 Z" fill="url(#sackGrad)" />
+            <circle class="ornament" cx="242" cy="255" r="10" fill="#c9a227" />
+            <circle cx="242" cy="255" r="5" fill="#ef3d3d" />
           </g>
 
           <g class="leg leg-l">
-            <path d="M132 278 Q118 318 108 352" stroke="#2f7a22" stroke-width="24" stroke-linecap="round" fill="none" />
-            <ellipse cx="100" cy="356" rx="26" ry="11" fill="#143510" />
+            <path d="M122 282 Q108 322 98 356" stroke="#2f7a22" stroke-width="22" stroke-linecap="round" fill="none" />
+            <ellipse cx="90" cy="360" rx="24" ry="10" fill="#143510" />
           </g>
           <g class="leg leg-r">
-            <path d="M188 278 Q204 318 214 352" stroke="#2f7a22" stroke-width="24" stroke-linecap="round" fill="none" />
-            <ellipse cx="222" cy="356" rx="26" ry="11" fill="#143510" />
+            <path d="M178 282 Q194 322 204 356" stroke="#2f7a22" stroke-width="22" stroke-linecap="round" fill="none" />
+            <ellipse cx="212" cy="360" rx="24" ry="10" fill="#143510" />
           </g>
 
           <g class="torso">
-            <ellipse cx="160" cy="230" rx="64" ry="78" fill="url(#fur)" />
-            <path d="M108 190 Q160 212 212 190 L204 268 Q160 292 116 268 Z" fill="url(#santaRed)" opacity="0.94" />
-            <path d="M134 190 L160 275 L186 190" fill="#f4f0e6" />
-            <circle cx="160" cy="275" r="8" fill="#f0c84a" />
+            <ellipse cx="150" cy="232" rx="58" ry="72" fill="url(#fur)" />
+            <path d="M100 194 Q150 214 200 194 L192 268 Q150 290 108 268 Z" fill="url(#santaRed)" opacity="0.94" />
+            <path d="M126 194 L150 276 L174 194" fill="#f4f0e6" />
+            <circle cx="150" cy="276" r="7" fill="#f0c84a" />
           </g>
 
           <g class="arm arm-l">
-            <path d="M108 188 Q58 210 42 268" stroke="#3f9a2e" stroke-width="20" stroke-linecap="round" fill="none" />
-            <circle cx="40" cy="276" r="16" fill="#2f7a22" />
-            <path d="M28 270 Q18 258 26 248" stroke="#2f7a22" stroke-width="7" stroke-linecap="round" fill="none" />
-            <path d="M32 278 Q20 278 22 266" stroke="#2f7a22" stroke-width="6" stroke-linecap="round" fill="none" />
+            <path d="M100 190 Q55 212 40 268" stroke="#3f9a2e" stroke-width="18" stroke-linecap="round" fill="none" />
+            <circle cx="38" cy="276" r="14" fill="#2f7a22" />
           </g>
           <g class="arm arm-r">
-            <path d="M212 188 Q248 200 262 236" stroke="#3f9a2e" stroke-width="20" stroke-linecap="round" fill="none" />
-            <circle cx="268" cy="244" r="15" fill="#2f7a22" />
+            <path d="M200 190 Q236 202 250 236" stroke="#3f9a2e" stroke-width="18" stroke-linecap="round" fill="none" />
+            <circle cx="256" cy="244" r="13" fill="#2f7a22" />
           </g>
 
           <g class="head">
-            <!-- longer mischievous skull -->
-            <ellipse cx="160" cy="108" rx="58" ry="66" fill="url(#fur)" />
-            <ellipse cx="104" cy="122" rx="18" ry="26" fill="#3a8f28" />
-            <ellipse cx="216" cy="122" rx="18" ry="26" fill="#3a8f28" />
-
-            <!-- mean brows -->
-            <path class="brow" d="M108 96 L150 82" stroke="#122e10" stroke-width="8" stroke-linecap="round" />
-            <path class="brow" d="M212 96 L170 82" stroke="#122e10" stroke-width="8" stroke-linecap="round" />
-
-            <!-- eyes -->
-            <ellipse cx="136" cy="110" rx="14" ry="16" fill="#f7f4ea" />
-            <ellipse cx="184" cy="110" rx="14" ry="16" fill="#f7f4ea" />
-            <circle class="pupil" cx="140" cy="114" r="6" fill="#14140f" />
-            <circle class="pupil" cx="188" cy="114" r="6" fill="#14140f" />
-            <circle cx="142" cy="111" r="1.8" fill="#fff" />
-            <circle cx="190" cy="111" r="1.8" fill="#fff" />
-
-            <ellipse cx="160" cy="132" rx="12" ry="9" fill="#c45a2a" />
-
-            <!-- crooked mega-grin -->
-            <path class="grin" d="M118 148 Q148 188 202 142" stroke="#122e10" stroke-width="6" stroke-linecap="round" fill="none" />
-            <path d="M124 150 Q156 178 192 146" fill="#3d1010" />
-            <path d="M128 154 L132 170 M140 160 L142 178 M152 164 L152 182 M164 162 L166 180 M176 156 L182 172 M188 150 L194 162" stroke="#f4f0e6" stroke-width="3.4" stroke-linecap="round" />
-
+            <ellipse cx="150" cy="108" rx="54" ry="62" fill="url(#fur)" />
+            <ellipse cx="98" cy="120" rx="16" ry="24" fill="#3a8f28" />
+            <ellipse cx="202" cy="120" rx="16" ry="24" fill="#3a8f28" />
+            <path class="brow" d="M100 96 L140 82" stroke="#122e10" stroke-width="7" stroke-linecap="round" />
+            <path class="brow" d="M200 96 L160 82" stroke="#122e10" stroke-width="7" stroke-linecap="round" />
+            <ellipse cx="128" cy="110" rx="13" ry="15" fill="#f7f4ea" />
+            <ellipse cx="172" cy="110" rx="13" ry="15" fill="#f7f4ea" />
+            <circle cx="132" cy="114" r="5.5" fill="#14140f" />
+            <circle cx="176" cy="114" r="5.5" fill="#14140f" />
+            <ellipse cx="150" cy="130" rx="11" ry="8" fill="#c45a2a" />
+            <path class="grin" d="M110 146 Q140 182 190 140" stroke="#122e10" stroke-width="5.5" stroke-linecap="round" fill="none" />
+            <path d="M116 148 Q146 174 180 144" fill="#3d1010" />
+            <path d="M120 152 L124 166 M132 158 L134 174 M146 162 L146 178 M160 160 L162 176 M172 154 L178 166" stroke="#f4f0e6" stroke-width="3.2" stroke-linecap="round" />
             <g class="hat">
-              <path d="M100 70 Q160 -8 220 70 L198 82 Q160 48 122 82 Z" fill="url(#santaRed)" />
-              <ellipse cx="160" cy="74" rx="62" ry="13" fill="#f4f0e6" />
-              <circle cx="222" cy="28" r="16" fill="#f4f0e6" />
+              <path d="M92 70 Q150 -4 208 70 L188 80 Q150 48 112 80 Z" fill="url(#santaRed)" />
+              <ellipse cx="150" cy="74" rx="58" ry="12" fill="#f4f0e6" />
+              <circle cx="210" cy="30" r="14" fill="#f4f0e6" />
             </g>
           </g>
         </g>
       </svg>
-      <p class="max-badge" id="maxBadge" hidden>MAX</p>
+
+      <svg class="max-dog" viewBox="0 0 200 260" role="img" aria-label="Max the dog dancing with one antler">
+        <defs>
+          <radialGradient id="dogFur" cx="40%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#c4a574" />
+            <stop offset="55%" stop-color="#8b6840" />
+            <stop offset="100%" stop-color="#5a4024" />
+          </radialGradient>
+          <linearGradient id="antler" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#d8c49a" />
+            <stop offset="100%" stop-color="#a89060" />
+          </linearGradient>
+        </defs>
+
+        <ellipse class="dog-shadow" cx="100" cy="246" rx="48" ry="8" fill="rgba(0,0,0,0.28)" />
+
+        <g class="dog-body-group">
+          <!-- legs -->
+          <g class="dog-leg dog-leg-l">
+            <path d="M78 175 Q70 205 66 230" stroke="#6e4e2e" stroke-width="14" stroke-linecap="round" fill="none" />
+            <ellipse cx="62" cy="234" rx="14" ry="6" fill="#3d2a16" />
+          </g>
+          <g class="dog-leg dog-leg-r">
+            <path d="M122 175 Q130 205 134 230" stroke="#6e4e2e" stroke-width="14" stroke-linecap="round" fill="none" />
+            <ellipse cx="138" cy="234" rx="14" ry="6" fill="#3d2a16" />
+          </g>
+
+          <!-- body -->
+          <ellipse cx="100" cy="155" rx="42" ry="36" fill="url(#dogFur)" />
+          <!-- sad little Santa collar remnant -->
+          <path d="M70 138 Q100 148 130 138" stroke="#ef3d3d" stroke-width="8" stroke-linecap="round" fill="none" />
+          <circle cx="100" cy="146" r="5" fill="#f0c84a" />
+
+          <!-- tail -->
+          <g class="dog-tail">
+            <path d="M140 150 Q168 130 172 108" stroke="#8b6840" stroke-width="10" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- head -->
+          <g class="dog-head">
+            <!-- single antler (classic Max) -->
+            <g class="dog-antler">
+              <path d="M118 58 Q128 28 148 18" stroke="url(#antler)" stroke-width="7" stroke-linecap="round" fill="none" />
+              <path d="M132 34 Q142 24 150 30" stroke="url(#antler)" stroke-width="5" stroke-linecap="round" fill="none" />
+              <path d="M138 26 Q146 14 156 16" stroke="url(#antler)" stroke-width="4" stroke-linecap="round" fill="none" />
+            </g>
+
+            <ellipse cx="100" cy="95" rx="40" ry="36" fill="url(#dogFur)" />
+            <!-- floppy ears -->
+            <g class="dog-ear dog-ear-l">
+              <ellipse cx="62" cy="100" rx="14" ry="28" fill="#6e4e2e" transform="rotate(-18 62 100)" />
+            </g>
+            <g class="dog-ear dog-ear-r">
+              <ellipse cx="138" cy="100" rx="14" ry="28" fill="#6e4e2e" transform="rotate(18 138 100)" />
+            </g>
+
+            <!-- tired loyal eyes -->
+            <ellipse cx="86" cy="92" rx="8" ry="9" fill="#f7f4ea" />
+            <ellipse cx="114" cy="92" rx="8" ry="9" fill="#f7f4ea" />
+            <circle cx="88" cy="94" r="3.5" fill="#1a140e" />
+            <circle cx="116" cy="94" r="3.5" fill="#1a140e" />
+            <path d="M78 84 Q86 80 94 84" stroke="#3d2a16" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            <path d="M106 84 Q114 80 122 84" stroke="#3d2a16" stroke-width="2.5" fill="none" stroke-linecap="round" />
+
+            <!-- snout -->
+            <ellipse cx="100" cy="108" rx="16" ry="12" fill="#b08958" />
+            <ellipse cx="100" cy="104" rx="7" ry="5" fill="#2a1c10" />
+            <!-- weary smile -->
+            <path d="M90 116 Q100 122 110 116" stroke="#2a1c10" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          </g>
+        </g>
+      </svg>
     </div>
 
     <div class="controls">
@@ -138,7 +195,7 @@
       </button>
     </div>
 
-    <p class="hint" id="hint">Tap the Grinch, mash Faster, or hit MAX.</p>
+    <p class="hint" id="hint">Tap the duo, mash Faster, or hit MAX for the dog.</p>
   </main>
 
   <script src="app.js"></script>
