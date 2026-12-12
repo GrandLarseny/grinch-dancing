@@ -2,13 +2,19 @@
   const dancer = document.getElementById("dancerWrap");
   const danceBtn = document.getElementById("danceBtn");
   const boostBtn = document.getElementById("boostBtn");
+  const maxBtn = document.getElementById("maxBtn");
   const hint = document.getElementById("hint");
   const snow = document.getElementById("snow");
   const stars = document.getElementById("stars");
+  const maxFlash = document.getElementById("maxFlash");
+  const maxBadge = document.getElementById("maxBadge");
 
   let dancing = true;
   let boost = 1;
   let boostTimer = null;
+  let maxTimer = null;
+
+  const idleHint = "Tap the Grinch, mash Faster, or hit MAX.";
 
   function setDancing(on) {
     dancing = on;
@@ -16,39 +22,80 @@
     dancer.classList.toggle("paused", !on);
     danceBtn.setAttribute("aria-pressed", String(on));
     danceBtn.querySelector(".cta-label").textContent = on ? "Keep Dancing" : "Start Dancing";
-    hint.textContent = on
-      ? "Tap the Grinch or mash Faster for peak mischief."
-      : "He's frozen mid-scheme. Hit Start Dancing.";
+    hint.textContent = on ? idleHint : "Frozen mid-scheme. Hit Start Dancing.";
   }
 
-  function bumpBoost() {
-    boost = Math.min(2.4, boost + 0.35);
-    document.documentElement.style.setProperty("--boost", String(boost));
-    boostBtn.classList.add("hot");
-    hint.textContent =
-      boost >= 2.2
-        ? "Maximum Grinch velocity. Whoville can't keep up."
-        : `Speed x${boost.toFixed(1)} — the grin widens.`;
-
+  function clearBoostTimers() {
     clearTimeout(boostTimer);
+    clearTimeout(maxTimer);
+  }
+
+  function resetBoostSoon(ms) {
+    clearBoostTimers();
     boostTimer = setTimeout(() => {
       boost = 1;
       document.documentElement.style.setProperty("--boost", "1");
+      document.body.classList.remove("is-max");
       boostBtn.classList.remove("hot");
-      if (dancing) {
-        hint.textContent = "Tap the Grinch or mash Faster for peak mischief.";
-      }
-    }, 2800);
+      maxBtn.classList.remove("active");
+      maxBadge.hidden = true;
+      if (dancing) hint.textContent = idleHint;
+    }, ms);
+  }
+
+  function bumpBoost() {
+    if (!dancing) setDancing(true);
+    boost = Math.min(2.6, boost + 0.4);
+    document.documentElement.style.setProperty("--boost", String(boost));
+    document.body.classList.remove("is-max");
+    boostBtn.classList.add("hot");
+    maxBtn.classList.remove("active");
+    maxBadge.hidden = true;
+    hint.textContent =
+      boost >= 2.4
+        ? "Almost MAX — hit the red button for peak mischief."
+        : `Speed x${boost.toFixed(1)} — the grin widens.`;
+    resetBoostSoon(2600);
+  }
+
+  function goMax() {
+    if (!dancing) setDancing(true);
+    boost = 3.4;
+    document.documentElement.style.setProperty("--boost", String(boost));
+    document.body.classList.add("is-max");
+    boostBtn.classList.remove("hot");
+    maxBtn.classList.add("active");
+    maxBadge.hidden = false;
+    hint.textContent = "MAX MODE — Whoville has left the chat.";
+
+    maxFlash.classList.remove("pop");
+    void maxFlash.offsetWidth;
+    maxFlash.classList.add("pop");
+
+    dancer.classList.remove("spinning");
+    void dancer.offsetWidth;
+    dancer.classList.add("spinning");
+    const onSpinEnd = () => {
+      dancer.classList.remove("spinning");
+      dancer.removeEventListener("animationend", onSpinEnd);
+    };
+    dancer.addEventListener("animationend", onSpinEnd);
+
+    resetBoostSoon(4200);
   }
 
   danceBtn.addEventListener("click", () => setDancing(!dancing));
-  boostBtn.addEventListener("click", () => {
-    if (!dancing) setDancing(true);
-    bumpBoost();
-  });
+  boostBtn.addEventListener("click", bumpBoost);
+  maxBtn.addEventListener("click", goMax);
   dancer.addEventListener("click", () => {
     if (!dancing) setDancing(true);
     else bumpBoost();
+  });
+  dancer.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      dancer.click();
+    }
   });
 
   function spawnStars(count) {
@@ -57,8 +104,8 @@
       const star = document.createElement("span");
       star.className = "star";
       star.style.left = `${Math.random() * 100}%`;
-      star.style.top = `${Math.random() * 55}%`;
-      star.style.setProperty("--twinkle", `${2.2 + Math.random() * 3.5}s`);
+      star.style.top = `${Math.random() * 58}%`;
+      star.style.setProperty("--twinkle", `${2 + Math.random() * 3.8}s`);
       star.style.animationDelay = `${Math.random() * 3}s`;
       frag.appendChild(star);
     }
@@ -70,12 +117,12 @@
     for (let i = 0; i < count; i += 1) {
       const flake = document.createElement("span");
       flake.className = "flake";
-      const size = 2 + Math.random() * 5;
+      const size = 2 + Math.random() * 5.5;
       flake.style.left = `${Math.random() * 100}%`;
       flake.style.setProperty("--size", `${size}px`);
-      flake.style.setProperty("--dur", `${7 + Math.random() * 10}s`);
+      flake.style.setProperty("--dur", `${6.5 + Math.random() * 11}s`);
       flake.style.setProperty("--delay", `${-Math.random() * 12}s`);
-      flake.style.setProperty("--drift", `${-50 + Math.random() * 100}px`);
+      flake.style.setProperty("--drift", `${-60 + Math.random() * 120}px`);
       flake.style.setProperty("--opacity", `${0.35 + Math.random() * 0.55}`);
       frag.appendChild(flake);
     }
@@ -83,7 +130,7 @@
   }
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  spawnStars(reduceMotion ? 18 : 56);
-  spawnSnow(reduceMotion ? 18 : 90);
+  spawnStars(reduceMotion ? 16 : 64);
+  spawnSnow(reduceMotion ? 16 : 100);
   setDancing(true);
 })();
