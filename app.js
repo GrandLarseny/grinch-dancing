@@ -8,7 +8,6 @@
   const stars = document.getElementById("stars");
   const maxFlash = document.getElementById("maxFlash");
   const maxBadge = document.getElementById("maxBadge");
-  const booBurst = document.getElementById("booBurst");
 
   let dancing = true;
   let boost = 1;
@@ -67,21 +66,17 @@
     boostBtn.classList.remove("hot");
     maxBtn.classList.add("active");
     maxBadge.hidden = false;
-    hint.textContent = "BOO! Max and the Grinch just stole your calm.";
+    hint.textContent = "MAX the dog has entered the chat — antler fully deployed.";
 
     maxFlash.classList.remove("pop");
     void maxFlash.offsetWidth;
     maxFlash.classList.add("pop");
 
-    booBurst.classList.remove("show");
-    void booBurst.offsetWidth;
-    booBurst.classList.add("show");
-
-    dancer.classList.remove("boo-jump");
+    dancer.classList.remove("spinning");
     void dancer.offsetWidth;
-    dancer.classList.add("boo-jump");
+    dancer.classList.add("spinning");
     clearTimeout(maxTimer);
-    maxTimer = setTimeout(() => dancer.classList.remove("boo-jump"), 600);
+    maxTimer = setTimeout(() => dancer.classList.remove("spinning"), 600);
 
     resetBoostSoon(4200);
   }
