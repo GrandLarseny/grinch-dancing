@@ -83,7 +83,7 @@
   }
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  spawnStars(reduceMotion ? 18 : 48);
-  spawnSnow(reduceMotion ? 12 : 56);
+  spawnStars(reduceMotion ? 18 : 56);
+  spawnSnow(reduceMotion ? 18 : 90);
   setDancing(true);
 })();
