@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Grinch — Dancing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="aurora"></div>
+    <div class="stars" id="stars"></div>
+    <div class="snow" id="snow"></div>
+    <div class="hills"></div>
+  </div>
+
+  <main class="stage">
+    <header class="brand">
+      <p class="eyebrow">Whoville After Dark</p>
+      <h1>THE GRINCH</h1>
+      <p class="tagline">Stealing Christmas rhythm, one groove at a time.</p>
+    </header>
+
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <div class="dancer-wrap" id="dancerWrap">
+      <svg class="grinch" id="grinch" viewBox="0 0 280 360" role="img" aria-label="A green Grinch dancing">
+        <defs>
+          <radialGradient id="fur" cx="40%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#6fbf4a" />
+            <stop offset="55%" stop-color="#3d8f28" />
+            <stop offset="100%" stop-color="#1f5a18" />
+          </radialGradient>
+          <linearGradient id="santaRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e23b3b" />
+            <stop offset="100%" stop-color="#9e1515" />
+          </linearGradient>
+          <linearGradient id="floorGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(120, 220, 90, 0.35)" />
+            <stop offset="100%" stop-color="rgba(120, 220, 90, 0)" />
+          </linearGradient>
+        </defs>
+
+        <!-- floor bounce glow -->
+        <ellipse class="floor-glow" cx="140" cy="340" rx="78" ry="14" fill="url(#floorGlow)" />
+
+        <g class="body-group">
+          <!-- left leg -->
+          <g class="leg leg-l">
+            <path d="M118 250 Q108 290 102 318" stroke="#2f7a22" stroke-width="22" stroke-linecap="round" fill="none" />
+            <ellipse cx="96" cy="322" rx="22" ry="10" fill="#1a3d14" />
+          </g>
+          <!-- right leg -->
+          <g class="leg leg-r">
+            <path d="M162 250 Q172 290 178 318" stroke="#2f7a22" stroke-width="22" stroke-linecap="round" fill="none" />
+            <ellipse cx="184" cy="322" rx="22" ry="10" fill="#1a3d14" />
+          </g>
+
+          <!-- torso -->
+          <g class="torso">
+            <ellipse cx="140" cy="210" rx="58" ry="72" fill="url(#fur)" />
+            <!-- santa coat remnant -->
+            <path d="M95 175 Q140 195 185 175 L178 245 Q140 265 102 245 Z" fill="url(#santaRed)" opacity="0.92" />
+            <path d="M118 175 L140 248 L162 175" fill="#f4f0e6" opacity="0.95" />
+            <circle cx="140" cy="248" r="7" fill="#f6c84c" />
+          </g>
+
+          <!-- left arm -->
+          <g class="arm arm-l">
+            <path d="M95 175 Q55 195 48 245" stroke="#3d8f28" stroke-width="18" stroke-linecap="round" fill="none" />
+            <circle cx="46" cy="252" r="14" fill="#2f7a22" />
+            <path d="M36 248 Q28 240 34 232" stroke="#2f7a22" stroke-width="6" stroke-linecap="round" fill="none" />
+          </g>
+          <!-- right arm -->
+          <g class="arm arm-r">
+            <path d="M185 175 Q225 195 232 245" stroke="#3d8f28" stroke-width="18" stroke-linecap="round" fill="none" />
+            <circle cx="234" cy="252" r="14" fill="#2f7a22" />
+            <path d="M244 248 Q252 240 246 232" stroke="#2f7a22" stroke-width="6" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- head -->
+          <g class="head">
+            <ellipse cx="140" cy="108" rx="54" ry="58" fill="url(#fur)" />
+            <!-- brows -->
+            <path class="brow" d="M100 88 Q120 78 132 86" stroke="#163512" stroke-width="5" stroke-linecap="round" fill="none" />
+            <path class="brow" d="M148 86 Q160 78 180 88" stroke="#163512" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- eyes -->
+            <ellipse class="eye" cx="120" cy="105" rx="11" ry="13" fill="#f7f4ea" />
+            <ellipse class="eye" cx="160" cy="105" rx="11" ry="13" fill="#f7f4ea" />
+            <circle class="pupil" cx="122" cy="107" r="4.5" fill="#1a1a14" />
+            <circle class="pupil" cx="162" cy="107" r="4.5" fill="#1a1a14" />
+            <!-- nose -->
+            <ellipse cx="140" cy="122" rx="9" ry="7" fill="#c45a2a" />
+            <!-- sly grin -->
+            <path class="grin" d="M112 138 Q140 158 168 138" stroke="#163512" stroke-width="4" stroke-linecap="round" fill="none" />
+            <path d="M118 138 Q140 150 162 138" fill="#5a1d1d" opacity="0.85" />
+            <!-- santa hat -->
+            <g class="hat">
+              <path d="M92 78 Q140 18 188 78 L170 88 Q140 58 110 88 Z" fill="url(#santaRed)" />
+              <ellipse cx="140" cy="82" rx="52" ry="12" fill="#f4f0e6" />
+              <circle cx="188" cy="42" r="14" fill="#f4f0e6" />
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="cta primary" id="danceBtn" aria-pressed="true">
+        <span class="cta-label">Keep Dancing</span>
+      </button>
+      <button type="button" class="cta ghost" id="boostBtn">
+        <span class="cta-label">Faster!</span>
+      </button>
+    </div>
+
+    <p class="hint" id="hint">Tap the Grinch or mash Faster for peak mischief.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
