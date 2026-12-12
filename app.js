@@ -1,98 +1,288 @@
 (() => {
-  const dancer = document.getElementById("dancerWrap");
-  const danceBtn = document.getElementById("danceBtn");
-  const boostBtn = document.getElementById("boostBtn");
+  const playfield = document.getElementById("playfield");
+  const lootLayer = document.getElementById("lootLayer");
+  const player = document.getElementById("player");
+  const hud = document.getElementById("hud");
+  const controls = document.getElementById("controls");
+  const scoreVal = document.getElementById("scoreVal");
+  const comboVal = document.getElementById("comboVal");
+  const heartsEl = document.getElementById("hearts");
+  const maxFill = document.getElementById("maxFill");
   const maxBtn = document.getElementById("maxBtn");
+  const leftBtn = document.getElementById("leftBtn");
+  const rightBtn = document.getElementById("rightBtn");
+  const startOverlay = document.getElementById("startOverlay");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
+  const startBtn = document.getElementById("startBtn");
+  const retryBtn = document.getElementById("retryBtn");
+  const finalScore = document.getElementById("finalScore");
+  const bestComboEl = document.getElementById("bestCombo");
+  const floatHint = document.getElementById("floatHint");
   const hint = document.getElementById("hint");
-  const snow = document.getElementById("snow");
   const stars = document.getElementById("stars");
-  const maxFlash = document.getElementById("maxFlash");
-  const maxBadge = document.getElementById("maxBadge");
+  const snow = document.getElementById("snow");
 
-  let dancing = true;
-  let boost = 1;
-  let boostTimer = null;
-  let maxTimer = null;
+  const LOOT = {
+    present: { emoji: "🎁", points: 10, meter: 4 },
+    candy: { emoji: "🍬", points: 15, meter: 5 },
+    star: { emoji: "⭐", points: 25, meter: 18 },
+    coal: { emoji: "🪨", points: 0, meter: 0, bad: true },
+  };
 
-  const idleHint = "Tap the duo, mash Faster, or hit MAX for the dog.";
+  const state = {
+    running: false,
+    score: 0,
+    combo: 1,
+    bestCombo: 1,
+    lives: 3,
+    meter: 0,
+    maxActive: false,
+    maxUntil: 0,
+    x: 0.5,
+    keys: { left: false, right: false },
+    loot: [],
+    spawnAcc: 0,
+    last: 0,
+    spawnEvery: 900,
+  };
 
-  function setDancing(on) {
-    dancing = on;
-    dancer.classList.toggle("dancing", on);
-    dancer.classList.toggle("paused", !on);
-    danceBtn.setAttribute("aria-pressed", String(on));
-    danceBtn.querySelector(".cta-label").textContent = on ? "Keep Dancing" : "Start Dancing";
-    hint.textContent = on ? idleHint : "Even Max froze. Hit Start Dancing.";
+  function clamp(n, a, b) {
+    return Math.max(a, Math.min(b, n));
   }
 
-  function clearBoostTimers() {
-    clearTimeout(boostTimer);
-    clearTimeout(maxTimer);
+  function showFloat(text) {
+    floatHint.hidden = false;
+    floatHint.textContent = text;
+    floatHint.classList.remove("show");
+    void floatHint.offsetWidth;
+    floatHint.classList.add("show");
   }
 
-  function resetBoostSoon(ms) {
-    clearBoostTimers();
-    boostTimer = setTimeout(() => {
-      boost = 1;
-      document.documentElement.style.setProperty("--boost", "1");
-      document.body.classList.remove("is-max");
-      boostBtn.classList.remove("hot");
-      maxBtn.classList.remove("active");
-      maxBadge.hidden = true;
-      if (dancing) hint.textContent = idleHint;
-    }, ms);
+  function updateHud() {
+    scoreVal.textContent = String(state.score);
+    comboVal.textContent = `×${state.combo}`;
+    maxFill.style.width = `${state.meter}%`;
+    const hearts = heartsEl.querySelectorAll(".heart");
+    hearts.forEach((h, i) => h.classList.toggle("gone", i >= state.lives));
+    const ready = state.meter >= 100 && !state.maxActive;
+    maxBtn.disabled = !ready;
+    maxBtn.classList.toggle("ready", ready);
   }
 
-  function bumpBoost() {
-    if (!dancing) setDancing(true);
-    boost = Math.min(2.6, boost + 0.4);
-    document.documentElement.style.setProperty("--boost", String(boost));
+  function resetGame() {
+    state.running = true;
+    state.score = 0;
+    state.combo = 1;
+    state.bestCombo = 1;
+    state.lives = 3;
+    state.meter = 0;
+    state.maxActive = false;
+    state.maxUntil = 0;
+    state.x = 0.5;
+    state.loot = [];
+    state.spawnAcc = 0;
+    state.spawnEvery = 900;
+    state.last = performance.now();
+    lootLayer.innerHTML = "";
     document.body.classList.remove("is-max");
-    boostBtn.classList.add("hot");
-    maxBtn.classList.remove("active");
-    maxBadge.hidden = true;
-    hint.textContent =
-      boost >= 2.4
-        ? "Almost MAX — give the dog his moment."
-        : `Speed x${boost.toFixed(1)} — Max's antler wobbles harder.`;
-    resetBoostSoon(2600);
+    startOverlay.hidden = true;
+    gameOverOverlay.hidden = true;
+    hud.hidden = false;
+    controls.hidden = false;
+    updateHud();
+    placePlayer();
+    playfield.focus({ preventScroll: true });
+    hint.textContent = "← → or A/D to move · Space / MAX when the meter fills";
+    requestAnimationFrame(tick);
   }
 
-  function goMax() {
-    if (!dancing) setDancing(true);
-    boost = 3.4;
-    document.documentElement.style.setProperty("--boost", String(boost));
+  function endGame() {
+    state.running = false;
+    finalScore.textContent = String(state.score);
+    bestComboEl.textContent = `×${state.bestCombo}`;
+    gameOverOverlay.hidden = false;
+    hint.textContent = "The Whos heard that. Try another heist.";
+  }
+
+  function placePlayer() {
+    const rect = playfield.getBoundingClientRect();
+    const width = player.offsetWidth || 160;
+    const pad = width / 2 + 8;
+    const px = state.x * rect.width;
+    const left = clamp(px, pad, rect.width - pad);
+    player.style.left = `${left}px`;
+  }
+
+  function catchWidth() {
+    const base = state.maxActive ? 0.2 : 0.14;
+    return base;
+  }
+
+  function spawnLoot() {
+    const roll = Math.random();
+    let type = "present";
+    if (roll > 0.92) type = "star";
+    else if (roll > 0.78) type = "candy";
+    else if (roll > 0.66) type = "coal";
+
+    const def = LOOT[type];
+    const el = document.createElement("div");
+    el.className = `loot ${type}`;
+    el.textContent = def.emoji;
+    const x = 0.08 + Math.random() * 0.84;
+    el.style.left = `${x * 100}%`;
+    lootLayer.appendChild(el);
+
+    const speed = (state.maxActive ? 0.12 : 0.18) + Math.random() * 0.08 + Math.min(0.12, state.score / 4000);
+    state.loot.push({ el, x, y: -0.05, speed, type });
+  }
+
+  function activateMax() {
+    if (state.meter < 100 || state.maxActive || !state.running) return;
+    state.meter = 0;
+    state.maxActive = true;
+    state.maxUntil = performance.now() + 4500;
     document.body.classList.add("is-max");
-    boostBtn.classList.remove("hot");
-    maxBtn.classList.add("active");
-    maxBadge.hidden = false;
-    hint.textContent = "MAX the dog has entered the chat — antler fully deployed.";
-
-    maxFlash.classList.remove("pop");
-    void maxFlash.offsetWidth;
-    maxFlash.classList.add("pop");
-
-    dancer.classList.remove("spinning");
-    void dancer.offsetWidth;
-    dancer.classList.add("spinning");
-    clearTimeout(maxTimer);
-    maxTimer = setTimeout(() => dancer.classList.remove("spinning"), 600);
-
-    resetBoostSoon(4200);
+    showFloat("MAX!");
+    updateHud();
   }
 
-  danceBtn.addEventListener("click", () => setDancing(!dancing));
-  boostBtn.addEventListener("click", bumpBoost);
-  maxBtn.addEventListener("click", goMax);
-  dancer.addEventListener("click", () => {
-    if (!dancing) setDancing(true);
-    else bumpBoost();
-  });
-  dancer.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      dancer.click();
+  function miss() {
+    state.lives -= 1;
+    state.combo = 1;
+    updateHud();
+    showFloat("Miss");
+    if (state.lives <= 0) endGame();
+  }
+
+  function catchItem(item) {
+    const def = LOOT[item.type];
+    if (def.bad) {
+      state.combo = 1;
+      showFloat("Coal!");
+    } else {
+      const gained = Math.round(def.points * state.combo);
+      state.score += gained;
+      state.combo = Math.min(8, state.combo + 1);
+      state.bestCombo = Math.max(state.bestCombo, state.combo);
+      state.meter = Math.min(100, state.meter + def.meter);
+      if (item.type === "star") showFloat("+STAR");
     }
+    item.el.remove();
+    updateHud();
+  }
+
+  function tick(now) {
+    if (!state.running) return;
+    const dt = Math.min(40, now - state.last || 16);
+    state.last = now;
+
+    const speed = (state.keys.left ? -1 : 0) + (state.keys.right ? 1 : 0);
+    if (speed !== 0) {
+      state.x = clamp(state.x + speed * dt * 0.00055, 0.08, 0.92);
+      placePlayer();
+    }
+
+    if (state.maxActive && now >= state.maxUntil) {
+      state.maxActive = false;
+      document.body.classList.remove("is-max");
+    }
+
+    state.spawnAcc += dt;
+    const rate = state.spawnEvery * (state.maxActive ? 0.75 : 1) * Math.max(0.45, 1 - state.score / 5000);
+    if (state.spawnAcc >= rate) {
+      state.spawnAcc = 0;
+      spawnLoot();
+    }
+
+    const catchR = catchWidth();
+    for (let i = state.loot.length - 1; i >= 0; i -= 1) {
+      const item = state.loot[i];
+      item.y += item.speed * dt * 0.00115;
+      item.el.style.transform = `translate(-50%, ${item.y * playfield.clientHeight}px)`;
+
+      if (item.y > 0.72 && item.y < 0.92 && Math.abs(item.x - state.x) < catchR) {
+        catchItem(item);
+        state.loot.splice(i, 1);
+        continue;
+      }
+
+      if (item.y > 1.05) {
+        item.el.remove();
+        state.loot.splice(i, 1);
+        if (!LOOT[item.type].bad) miss();
+        if (!state.running) return;
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  function bindHold(btn, dir) {
+    const down = (e) => {
+      e.preventDefault();
+      state.keys[dir] = true;
+    };
+    const up = () => {
+      state.keys[dir] = false;
+    };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("pointercancel", up);
+  }
+
+  bindHold(leftBtn, "left");
+  bindHold(rightBtn, "right");
+  maxBtn.addEventListener("click", activateMax);
+  startBtn.addEventListener("click", resetGame);
+  retryBtn.addEventListener("click", resetGame);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = true;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = true;
+    if (e.key === " " || e.key === "Enter") {
+      if (!state.running && !startOverlay.hidden) {
+        e.preventDefault();
+        resetGame();
+        return;
+      }
+      if (!state.running && !gameOverOverlay.hidden) {
+        e.preventDefault();
+        resetGame();
+        return;
+      }
+      e.preventDefault();
+      activateMax();
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = false;
+  });
+
+  let dragging = false;
+  playfield.addEventListener("pointerdown", (e) => {
+    if (!state.running) return;
+    dragging = true;
+    playfield.setPointerCapture(e.pointerId);
+    const rect = playfield.getBoundingClientRect();
+    state.x = clamp((e.clientX - rect.left) / rect.width, 0.08, 0.92);
+    placePlayer();
+  });
+  playfield.addEventListener("pointermove", (e) => {
+    if (!dragging || !state.running) return;
+    const rect = playfield.getBoundingClientRect();
+    state.x = clamp((e.clientX - rect.left) / rect.width, 0.08, 0.92);
+    placePlayer();
+  });
+  playfield.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  window.addEventListener("resize", () => {
+    if (state.running) placePlayer();
   });
 
   function spawnStars(count) {
@@ -101,9 +291,8 @@
       const star = document.createElement("span");
       star.className = "star";
       star.style.left = `${Math.random() * 100}%`;
-      star.style.top = `${Math.random() * 58}%`;
-      star.style.setProperty("--twinkle", `${2 + Math.random() * 3.8}s`);
-      star.style.animationDelay = `${Math.random() * 3}s`;
+      star.style.top = `${Math.random() * 55}%`;
+      star.style.setProperty("--twinkle", `${2 + Math.random() * 3.5}s`);
       frag.appendChild(star);
     }
     stars.appendChild(frag);
@@ -114,20 +303,18 @@
     for (let i = 0; i < count; i += 1) {
       const flake = document.createElement("span");
       flake.className = "flake";
-      const size = 2 + Math.random() * 5.5;
       flake.style.left = `${Math.random() * 100}%`;
-      flake.style.setProperty("--size", `${size}px`);
-      flake.style.setProperty("--dur", `${6.5 + Math.random() * 11}s`);
+      flake.style.setProperty("--size", `${2 + Math.random() * 4}px`);
+      flake.style.setProperty("--dur", `${7 + Math.random() * 10}s`);
       flake.style.setProperty("--delay", `${-Math.random() * 12}s`);
-      flake.style.setProperty("--drift", `${-60 + Math.random() * 120}px`);
-      flake.style.setProperty("--opacity", `${0.35 + Math.random() * 0.55}`);
+      flake.style.setProperty("--drift", `${-50 + Math.random() * 100}px`);
       frag.appendChild(flake);
     }
     snow.appendChild(frag);
   }
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  spawnStars(reduceMotion ? 16 : 64);
-  spawnSnow(reduceMotion ? 16 : 100);
-  setDancing(true);
+  spawnStars(reduceMotion ? 12 : 40);
+  spawnSnow(reduceMotion ? 10 : 50);
+  updateHud();
 })();

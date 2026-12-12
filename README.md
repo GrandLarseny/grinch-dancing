@@ -1,5 +1,10 @@
-# The Grinch — Dancing
+# The Grinch & Max — Steal the Beat
 
-A festive one-page tribute: animated SVG Grinch on a snowy Whoville night.
+Playable heist: move the Grinch to catch falling loot while Max widens your catch zone.
 
-Open `index.html` or serve the folder with any static server.
+- ← → / A D / drag to move
+- Catch 🎁 🍬 for points, ⭐ to fill the Max meter
+- Avoid 🪨 coal (breaks combo)
+- Space / MAX when the meter is full
+
+Serve the folder with any static server.
