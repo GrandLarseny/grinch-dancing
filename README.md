@@ -1,10 +1,9 @@
-# The Grinch & Max — Steal the Beat
+# The Grinch — Dancing
 
-Playable heist: move the Grinch to catch falling loot while Max widens your catch zone.
+One snowy Whoville night. The Grinch dances with Max.
 
-- ← → / A D / drag to move
-- Catch 🎁 🍬 for points, ⭐ to fill the Max meter
-- Avoid 🪨 coal (breaks combo)
-- Space / MAX when the meter is full
+- Pause freezes the dance
+- Faster, then MAX, speeds the groove, the hop, and a spin
+- Tap the Grinch for the same boost
 
-Serve the folder with any static server.
+Open `index.html`, or serve this folder with any static server.
