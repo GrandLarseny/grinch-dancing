@@ -2,6 +2,7 @@
   const playfield = document.getElementById("playfield");
   const lootLayer = document.getElementById("lootLayer");
   const player = document.getElementById("player");
+  const maxAgent = document.getElementById("maxAgent");
   const hud = document.getElementById("hud");
   const controls = document.getElementById("controls");
   const scoreVal = document.getElementById("scoreVal");
@@ -11,6 +12,7 @@
   const maxBtn = document.getElementById("maxBtn");
   const leftBtn = document.getElementById("leftBtn");
   const rightBtn = document.getElementById("rightBtn");
+  const maxDogSvg = player.querySelector(".max-dog");
   const startOverlay = document.getElementById("startOverlay");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const startBtn = document.getElementById("startBtn");
@@ -49,7 +51,7 @@
     lives: 3,
     meter: 0,
     maxActive: false,
-    maxUntil: 0,
+    maxMission: null,
     x: 0.5,
     keys: { left: false, right: false },
     loot: [],
@@ -157,13 +159,14 @@
     state.lives = 3;
     state.meter = 0;
     state.maxActive = false;
-    state.maxUntil = 0;
+    state.maxMission = null;
     state.x = 0.5;
     state.loot = [];
     state.spawnAcc = 0;
     state.spawnEvery = 900;
     state.last = performance.now();
     lootLayer.innerHTML = "";
+    endMaxMission(true);
     document.body.classList.remove("is-max");
     startOverlay.hidden = true;
     gameOverOverlay.hidden = true;
@@ -172,12 +175,13 @@
     updateHud();
     placePlayer();
     playfield.focus({ preventScroll: true });
-    hint.textContent = "← → or A/D to move · Space / MAX when the meter fills";
+    hint.textContent = "← → or A/D to move · MAX sends Max for every present on screen";
     requestAnimationFrame(tick);
   }
 
   function endGame() {
     state.running = false;
+    endMaxMission(true);
     finalScore.textContent = String(state.score);
     bestComboEl.textContent = `×${state.bestCombo}`;
     state.pendingSave = qualifies(state.score) && state.score > 0;
@@ -203,8 +207,7 @@
   }
 
   function catchWidth() {
-    const base = state.maxActive ? 0.2 : 0.14;
-    return base;
+    return 0.14;
   }
 
   function spawnLoot() {
@@ -214,26 +217,135 @@
     else if (roll > 0.78) type = "candy";
     else if (roll > 0.66) type = "coal";
 
-    const def = LOOT[type];
     const el = document.createElement("div");
     el.className = `loot ${type}`;
-    el.textContent = def.emoji;
+    el.textContent = LOOT[type].emoji;
     const x = 0.08 + Math.random() * 0.84;
     el.style.left = `${x * 100}%`;
     lootLayer.appendChild(el);
 
-    const speed = (state.maxActive ? 0.12 : 0.18) + Math.random() * 0.08 + Math.min(0.12, state.score / 4000);
-    state.loot.push({ el, x, y: -0.05, speed, type });
+    const speed = 0.18 + Math.random() * 0.08 + Math.min(0.12, state.score / 4000);
+    state.loot.push({ el, x, y: -0.05, speed, type, claimed: false });
+  }
+
+  function playerHome() {
+    const field = playfield.getBoundingClientRect();
+    const dog = maxDogSvg.getBoundingClientRect();
+    return {
+      x: ((dog.left + dog.width / 2) - field.left) / field.width,
+      y: ((dog.top + dog.height / 2) - field.top) / field.height,
+    };
+  }
+
+  function placeMaxAgent(nx, ny) {
+    const field = playfield.getBoundingClientRect();
+    const w = maxAgent.offsetWidth || 70;
+    const h = maxAgent.offsetHeight || 90;
+    const left = nx * field.width - w / 2;
+    const top = ny * field.height - h / 2;
+    maxAgent.style.transform = `translate(${left}px, ${top}px)`;
+  }
+
+  function endMaxMission(silent) {
+    state.maxActive = false;
+    state.maxMission = null;
+    player.classList.remove("max-away");
+    maxAgent.hidden = true;
+    maxAgent.classList.remove("dashing");
+    maxAgent.innerHTML = "";
+    document.body.classList.remove("is-max");
+    state.loot.forEach((item) => {
+      item.claimed = false;
+      item.el.classList.remove("max-claimed");
+    });
+    if (!silent) updateHud();
   }
 
   function activateMax() {
     if (state.meter < 100 || state.maxActive || !state.running) return;
     state.meter = 0;
     state.maxActive = true;
-    state.maxUntil = performance.now() + 4500;
     document.body.classList.add("is-max");
-    showFloat("MAX!");
+
+    const targets = state.loot
+      .filter((item) => !LOOT[item.type].bad)
+      .sort((a, b) => a.y - b.y || a.x - state.x);
+
+    targets.forEach((item) => {
+      item.claimed = true;
+      item.el.classList.add("max-claimed");
+    });
+
+    const home = playerHome();
+    maxAgent.innerHTML = maxDogSvg.outerHTML;
+    maxAgent.hidden = false;
+    maxAgent.classList.add("dashing");
+    player.classList.add("max-away");
+    placeMaxAgent(home.x, home.y);
+
+    state.maxMission = {
+      targets,
+      index: 0,
+      x: home.x,
+      y: home.y,
+      homeX: home.x,
+      homeY: home.y,
+      phase: targets.length ? "hunt" : "return",
+      collected: 0,
+    };
+
+    showFloat(targets.length ? "MAX GO!" : "MAX!");
     updateHud();
+  }
+
+  function advanceMaxMission(dt) {
+    const mission = state.maxMission;
+    if (!mission) return;
+
+    const speed = mission.phase === "return" ? 0.0028 : 0.0034;
+    let tx = mission.homeX;
+    let ty = mission.homeY;
+
+    if (mission.phase === "hunt") {
+      const target = mission.targets[mission.index];
+      if (!target || !target.el.isConnected) {
+        mission.index += 1;
+        if (mission.index >= mission.targets.length) mission.phase = "return";
+        return;
+      }
+      tx = target.x;
+      ty = Math.max(0.08, target.y + 0.06);
+    }
+
+    const dx = tx - mission.x;
+    const dy = ty - mission.y;
+    const dist = Math.hypot(dx, dy) || 0.0001;
+    const step = Math.min(dist, speed * dt);
+    mission.x += (dx / dist) * step;
+    mission.y += (dy / dist) * step;
+    placeMaxAgent(mission.x, mission.y);
+
+    if (dist > 0.035) return;
+
+    if (mission.phase === "hunt") {
+      const target = mission.targets[mission.index];
+      if (target && state.loot.includes(target)) {
+        catchItem(target, { fromMax: true });
+        state.loot.splice(state.loot.indexOf(target), 1);
+        mission.collected += 1;
+      }
+      mission.index += 1;
+      if (mission.index >= mission.targets.length) {
+        mission.phase = "return";
+        const home = playerHome();
+        mission.homeX = home.x;
+        mission.homeY = home.y;
+      }
+      return;
+    }
+
+    if (mission.collected > 0) showFloat(`MAX ×${mission.collected}`);
+    endMaxMission();
   }
 
   function miss() {
@@ -244,7 +356,7 @@
     if (state.lives <= 0) endGame();
   }
 
-  function catchItem(item) {
+  function catchItem(item, opts = {}) {
     const def = LOOT[item.type];
     if (def.bad) {
       state.combo = 1;
@@ -254,8 +366,10 @@
       state.score += gained;
       state.combo = Math.min(8, state.combo + 1);
       state.bestCombo = Math.max(state.bestCombo, state.combo);
-      state.meter = Math.min(100, state.meter + def.meter);
-      if (item.type === "star") showFloat("+STAR");
+      if (!opts.fromMax) {
+        state.meter = Math.min(100, state.meter + def.meter);
+      }
+      if (item.type === "star" && !opts.fromMax) showFloat("+STAR");
     }
     item.el.remove();
     updateHud();
@@ -272,13 +386,10 @@
       placePlayer();
     }
 
-    if (state.maxActive && now >= state.maxUntil) {
-      state.maxActive = false;
-      document.body.classList.remove("is-max");
-    }
+    if (state.maxMission) advanceMaxMission(dt);
 
     state.spawnAcc += dt;
-    const rate = state.spawnEvery * (state.maxActive ? 0.75 : 1) * Math.max(0.45, 1 - state.score / 5000);
+    const rate = state.spawnEvery * Math.max(0.45, 1 - state.score / 5000);
     if (state.spawnAcc >= rate) {
       state.spawnAcc = 0;
       spawnLoot();
@@ -287,10 +398,15 @@
     const catchR = catchWidth();
     for (let i = state.loot.length - 1; i >= 0; i -= 1) {
       const item = state.loot[i];
-      item.y += item.speed * dt * 0.00115;
+      if (!item.claimed) {
+        item.y += item.speed * dt * 0.00115;
+      } else {
+        // Hover gently so Max can snag them
+        item.y += item.speed * dt * 0.00025;
+      }
       item.el.style.transform = `translate(-50%, ${item.y * playfield.clientHeight}px)`;
 
-      if (item.y > 0.72 && item.y < 0.92 && Math.abs(item.x - state.x) < catchR) {
+      if (!item.claimed && item.y > 0.72 && item.y < 0.92 && Math.abs(item.x - state.x) < catchR) {
         catchItem(item);
         state.loot.splice(i, 1);
         continue;
@@ -299,7 +415,7 @@
       if (item.y > 1.05) {
         item.el.remove();
         state.loot.splice(i, 1);
-        if (!LOOT[item.type].bad) miss();
+        if (!LOOT[item.type].bad && !item.claimed) miss();
         if (!state.running) return;
       }
     }

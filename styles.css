@@ -273,6 +273,44 @@ body.is-max { --lime: #b6ff6a; }
   height: auto;
   overflow: visible;
   margin-bottom: 0.15rem;
+  transition: opacity 0.15s ease;
+}
+
+.player.max-away .max-dog {
+  opacity: 0;
+}
+
+.max-agent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(58px, 14vw, 82px);
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  will-change: transform;
+}
+
+.max-agent svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.max-agent.dashing .dog-body-group {
+  animation: max-dash-wiggle 0.2s ease-in-out infinite;
+}
+
+@keyframes max-dash-wiggle {
+  0%, 100% { transform: rotate(-8deg) translateY(0); }
+  50% { transform: rotate(10deg) translateY(-4px); }
+}
+
+.loot.max-claimed {
+  filter: drop-shadow(0 0 10px rgba(232, 197, 71, 0.85));
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
 
 .dancing-idle {

@@ -45,6 +45,7 @@
 
     <div class="playfield" id="playfield" tabindex="0" aria-label="Game playfield. Arrow keys or A and D to move. Space for MAX when ready.">
       <div class="loot-layer" id="lootLayer"></div>
+      <div class="max-agent" id="maxAgent" hidden aria-hidden="true"></div>
 
       <div class="player" id="player">
         <svg class="grinch" viewBox="0 0 300 400" aria-hidden="true">
@@ -148,7 +149,7 @@
       <button type="button" class="cta max" id="maxBtn" disabled>MAX</button>
       <button type="button" class="cta ghost" id="rightBtn" aria-label="Move right">▶</button>
     </div>
-    <p class="hint" id="hint">← → or A/D to move · Space / MAX when the meter fills</p>
+    <p class="hint" id="hint">← → or A/D to move · MAX sends Max for every present on screen</p>
   </div>
 
   <div class="overlay" id="startOverlay">
@@ -159,6 +160,7 @@
       <ul class="panel-list">
         <li>🎁 Presents = points</li>
         <li>⭐ Stars fill the Max meter</li>
+        <li>🐕 MAX sends Max to snag every present on screen</li>
         <li>⚠️ Coal steals a combo</li>
       </ul>
       <section class="board" aria-labelledby="startBoardTitle">
