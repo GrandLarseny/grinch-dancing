@@ -21,6 +21,14 @@
   const hint = document.getElementById("hint");
   const stars = document.getElementById("stars");
   const snow = document.getElementById("snow");
+  const startBoard = document.getElementById("startBoard");
+  const startBoardEmpty = document.getElementById("startBoardEmpty");
+  const overBoard = document.getElementById("overBoard");
+  const overBoardEmpty = document.getElementById("overBoardEmpty");
+  const scoreForm = document.getElementById("scoreForm");
+  const playerName = document.getElementById("playerName");
+  const scoreStatus = document.getElementById("scoreStatus");
+  const saveScoreBtn = document.getElementById("saveScoreBtn");
 
   const LOOT = {
     present: { emoji: "🎁", points: 10, meter: 4 },
@@ -28,6 +36,10 @@
     star: { emoji: "⭐", points: 25, meter: 18 },
     coal: { emoji: "🪨", points: 0, meter: 0, bad: true },
   };
+
+  const BOARD_KEY = "grinch-steal-the-beat-board-v1";
+  const NAME_KEY = "grinch-steal-the-beat-name";
+  const BOARD_LIMIT = 10;
 
   const state = {
     running: false,
@@ -44,10 +56,78 @@
     spawnAcc: 0,
     last: 0,
     spawnEvery: 900,
+    pendingSave: false,
+    lastSavedId: null,
   };
 
   function clamp(n, a, b) {
     return Math.max(a, Math.min(b, n));
+  }
+
+  function loadBoard() {
+    try {
+      const raw = localStorage.getItem(BOARD_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveBoard(entries) {
+    localStorage.setItem(BOARD_KEY, JSON.stringify(entries.slice(0, BOARD_LIMIT)));
+  }
+
+  function qualifies(score) {
+    const board = loadBoard();
+    return board.length < BOARD_LIMIT || score > (board[board.length - 1]?.score || 0);
+  }
+
+  function addScore(name, score, combo) {
+    const clean = String(name || "Who")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, 16) || "Who";
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name: clean,
+      score,
+      combo,
+      at: Date.now(),
+    };
+    const board = loadBoard();
+    board.push(entry);
+    board.sort((a, b) => b.score - a.score || b.combo - a.combo || a.at - b.at);
+    saveBoard(board);
+    localStorage.setItem(NAME_KEY, clean);
+    return entry.id;
+  }
+
+  function renderBoard(listEl, emptyEl, highlightId) {
+    const board = loadBoard();
+    listEl.innerHTML = "";
+    if (!board.length) {
+      emptyEl.hidden = false;
+      return;
+    }
+    emptyEl.hidden = true;
+    board.forEach((entry, i) => {
+      const li = document.createElement("li");
+      if (entry.id === highlightId) li.className = "highlight";
+      li.innerHTML = `
+        <span class="board-rank">${i + 1}</span>
+        <span class="board-name"></span>
+        <span class="board-score">${entry.score}</span>
+        <span class="board-combo">×${entry.combo}</span>
+      `;
+      li.querySelector(".board-name").textContent = entry.name;
+      listEl.appendChild(li);
+    });
+  }
+
+  function refreshBoards(highlightId) {
+    renderBoard(startBoard, startBoardEmpty, highlightId);
+    renderBoard(overBoard, overBoardEmpty, highlightId);
   }
 
   function showFloat(text) {
@@ -100,8 +180,17 @@
     state.running = false;
     finalScore.textContent = String(state.score);
     bestComboEl.textContent = `×${state.bestCombo}`;
+    state.pendingSave = qualifies(state.score) && state.score > 0;
+    state.lastSavedId = null;
+    scoreStatus.hidden = true;
+    scoreForm.hidden = !state.pendingSave;
+    playerName.value = localStorage.getItem(NAME_KEY) || "";
+    refreshBoards();
     gameOverOverlay.hidden = false;
     hint.textContent = "The Whos heard that. Try another heist.";
+    if (state.pendingSave) {
+      setTimeout(() => playerName.focus({ preventScroll: true }), 50);
+    }
   }
 
   function placePlayer() {
@@ -238,10 +327,22 @@
   startBtn.addEventListener("click", resetGame);
   retryBtn.addEventListener("click", resetGame);
 
+  scoreForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!state.pendingSave) return;
+    state.lastSavedId = addScore(playerName.value, state.score, state.bestCombo);
+    state.pendingSave = false;
+    scoreForm.hidden = true;
+    scoreStatus.hidden = false;
+    scoreStatus.textContent = "Saved to the Whoville board.";
+    refreshBoards(state.lastSavedId);
+  });
+
   window.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = true;
     if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = true;
     if (e.key === " " || e.key === "Enter") {
+      if (document.activeElement === playerName || document.activeElement === saveScoreBtn) return;
       if (!state.running && !startOverlay.hidden) {
         e.preventDefault();
         resetGame();
@@ -317,4 +418,5 @@
   spawnStars(reduceMotion ? 12 : 40);
   spawnSnow(reduceMotion ? 10 : 50);
   updateHud();
+  refreshBoards();
 })();

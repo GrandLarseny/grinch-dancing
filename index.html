@@ -152,7 +152,7 @@
   </div>
 
   <div class="overlay" id="startOverlay">
-    <div class="panel">
+    <div class="panel panel-wide">
       <p class="panel-kicker">Playable heist</p>
       <h2>Steal the Beat</h2>
       <p class="panel-copy">Slide the Grinch under falling presents. Max widens your catch zone. Miss three and the Whos catch you.</p>
@@ -161,15 +161,34 @@
         <li>⭐ Stars fill the Max meter</li>
         <li>⚠️ Coal steals a combo</li>
       </ul>
+      <section class="board" aria-labelledby="startBoardTitle">
+        <h3 id="startBoardTitle">Leaderboard</h3>
+        <ol class="board-list" id="startBoard"></ol>
+        <p class="board-empty" id="startBoardEmpty">No scores yet — steal the first one.</p>
+        <p class="board-note">Saved on this device.</p>
+      </section>
       <button type="button" class="cta primary" id="startBtn">Play</button>
     </div>
   </div>
 
   <div class="overlay" id="gameOverOverlay" hidden>
-    <div class="panel">
+    <div class="panel panel-wide">
       <p class="panel-kicker">Busted</p>
       <h2>Game Over</h2>
       <p class="panel-copy">You scored <strong id="finalScore">0</strong> with a best combo of <strong id="bestCombo">×1</strong>.</p>
+      <form class="score-form" id="scoreForm">
+        <label class="score-label" for="playerName">Name for the board</label>
+        <div class="score-row">
+          <input id="playerName" name="playerName" type="text" maxlength="16" autocomplete="nickname" placeholder="Who stole it?" />
+          <button type="submit" class="cta ghost" id="saveScoreBtn">Save</button>
+        </div>
+        <p class="score-status" id="scoreStatus" hidden></p>
+      </form>
+      <section class="board" aria-labelledby="overBoardTitle">
+        <h3 id="overBoardTitle">Leaderboard</h3>
+        <ol class="board-list" id="overBoard"></ol>
+        <p class="board-empty" id="overBoardEmpty" hidden>No scores yet.</p>
+      </section>
       <button type="button" class="cta primary" id="retryBtn">Play Again</button>
     </div>
   </div>

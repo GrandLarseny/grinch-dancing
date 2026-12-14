@@ -6,5 +6,6 @@ Playable heist: move the Grinch to catch falling loot while Max widens your catc
 - Catch 🎁 🍬 for points, ⭐ to fill the Max meter
 - Avoid 🪨 coal (breaks combo)
 - Space / MAX when the meter is full
+- Top 10 leaderboard saved in this browser (localStorage)
 
-Serve the folder with any static server.
+Serve the folder with any static server, or play at https://grandlarseny.github.io/grinch-dancing/

@@ -401,6 +401,129 @@ body.is-max { --lime: #b6ff6a; }
     radial-gradient(ellipse 80% 60% at 50% 0%, rgba(134, 232, 90, 0.12), transparent 55%),
     rgba(10, 28, 18, 0.95);
   border: 1px solid rgba(180, 220, 195, 0.2);
+  max-height: min(92vh, 860px);
+  overflow: auto;
+}
+
+.panel-wide { width: min(100%, 460px); }
+
+.board {
+  margin: 0.85rem 0 1rem;
+  text-align: left;
+}
+
+.board h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.board-list li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto auto;
+  gap: 0.55rem;
+  align-items: baseline;
+  padding: 0.42rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.88rem;
+}
+
+.board-list li.highlight {
+  background: rgba(134, 232, 90, 0.14);
+  outline: 1px solid rgba(134, 232, 90, 0.35);
+}
+
+.board-rank {
+  font-family: var(--font-display);
+  color: rgba(180, 220, 195, 0.75);
+  letter-spacing: 0.04em;
+}
+
+.board-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.board-score {
+  font-family: var(--font-display);
+  color: var(--lime);
+  letter-spacing: 0.03em;
+}
+
+.board-combo {
+  color: rgba(190, 215, 200, 0.65);
+  font-size: 0.78rem;
+}
+
+.board-empty {
+  margin: 0.35rem 0 0;
+  color: rgba(190, 215, 200, 0.65);
+  font-size: 0.88rem;
+}
+
+.board-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  color: rgba(190, 215, 200, 0.5);
+}
+
+.score-form {
+  margin: 0.85rem 0 0.25rem;
+  text-align: left;
+}
+
+.score-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(190, 215, 200, 0.7);
+  font-weight: 700;
+}
+
+.score-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.score-row input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 1.5px solid rgba(232, 244, 239, 0.28);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.75rem 1rem;
+}
+
+.score-row input:focus {
+  outline: none;
+  border-color: var(--lime);
+}
+
+.score-status {
+  margin: 0.45rem 0 0;
+  font-size: 0.84rem;
+  color: var(--gold);
 }
 
 .panel-kicker {
